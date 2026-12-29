@@ -48,3 +48,10 @@ class ExperimentChecks(unittest.TestCase):
         change = estimate(arm, arm, "opened_resource")
         self.assertAlmostEqual(change["lower_pp"], -2.390, places=2)
         self.assertLess(change["lower_pp"], -1)
+
+    def test_descriptive_interval_does_not_replace_the_one_sided_decision_bound(self):
+        arm = {"assigned": 6500, "opened_resource": 780}
+        change = estimate(arm, arm, "opened_resource")
+        self.assertLess(change["descriptive_low_pp"], -1)
+        self.assertGreater(change["lower_pp"], -1)
+        self.assertGreater(change["descriptive_high_pp"], 0)

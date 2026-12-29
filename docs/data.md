@@ -25,9 +25,19 @@ The generator doesn't replace existing files. If the files already exist, skip g
 & '.\.venv\Scripts\python.exe' .\analysis\run.py
 ```
 
-The [runner](../analysis/run.py) reads `data/experiment` by default. For another sample, pass `--data .\data\repeat`. It prints assignment and tracking checks first, followed by learner counts, percentage point differences and confidence bounds. The final two lines check the numeric thresholds. They don't assess whether a tracking discrepancy needs investigation.
+The [runner](../analysis/run.py) reads `data/experiment` by default. For another sample, pass `--data .\data\repeat`. It prints assignment and tracking checks, learner counts, percentage point differences and confidence bounds. The two decision checks apply to all learners. The device breakdown that follows is exploratory.
+
+The resource access check uses `lower_pp`, the one-sided 95% lower bound. The separate `descriptive_low_pp` and `descriptive_high_pp` values give a two-sided 95% interval for interpreting the size of the difference.
 
 To run the [SQL notebook](../analysis/experiment.sql) in Databricks, load the two Parquet files into a dedicated schema as `assignments` and `events`. Select that schema, set the session time zone to UTC and run the cells in order in one session. The notebook creates a temporary view, `learner_outcomes`. The confidence bounds and allocation p-values are calculated in Python, not in the SQL output.
+
+## Recreate the figures
+
+```powershell
+& '.\.venv\Scripts\python.exe' .\analysis\run.py --charts-dir .\data\figures
+```
+
+The [chart script](../analysis/charts.py) uses the unrounded estimates from the same run. It writes `outcomes.png` and `resources.png` to the chosen directory. The command above leaves the published figures untouched.
 
 ## Assignment log
 
