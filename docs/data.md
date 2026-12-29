@@ -1,6 +1,6 @@
 # Reproduce the assignment and event logs
 
-Run the following commands in PowerShell from the repository root. The sample size calculation uses the Python standard library. The [generator](../generate.py) also needs [PyArrow](../requirements.txt). No cloud account or external dataset is required.
+Run the following commands in PowerShell from the repository root with Python 3.12. The sample size calculation uses the Python standard library. The [generator](../generate.py) writes Parquet files with PyArrow. DuckDB runs the SQL locally. The [dependencies](../requirements.txt) are pinned. No cloud account or external data is required.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -16,7 +16,18 @@ With Python 3.12, the pinned package and the default seed `64203`, the output in
 | `assignments.parquet` | 69,279 | One eligible learner at the point of assignment |
 | `events.parquet` | 232,139 | One recorded event, across 96,400 observed visits |
 
-The generator doesn't replace existing files. Use `--output .\data\repeat` for a second copy or add `--seed 17` for a different sample. The output directory is excluded from Git.
+The generator doesn't replace existing files. If the files already exist, skip generation. Use `--output .\data\repeat` for a second copy or add `--seed 17` for a different sample. The output directory is excluded from Git.
+
+## Run the comparison
+
+```powershell
+& '.\.venv\Scripts\python.exe' -m unittest discover -s analysis
+& '.\.venv\Scripts\python.exe' .\analysis\run.py
+```
+
+The [runner](../analysis/run.py) reads `data/experiment` by default. For another sample, pass `--data .\data\repeat`. It prints assignment and tracking checks first, followed by learner counts, percentage point differences and confidence bounds. The final two lines check the numeric thresholds. They don't assess whether a tracking discrepancy needs investigation.
+
+To run the [SQL notebook](../analysis/experiment.sql) in Databricks, load the two Parquet files into a dedicated schema as `assignments` and `events`. Select that schema, set the session time zone to UTC and run the cells in order in one session. The notebook creates a temporary view, `learner_outcomes`. The confidence bounds and allocation p-values are calculated in Python, not in the SQL output.
 
 ## Assignment log
 
@@ -45,6 +56,6 @@ An impression means the card was displayed. A click records the chosen action. `
 
 ## Joining the files
 
-Use the assignment log as the population. Match events to the learner in the interval `[assigned_at, assigned_at + 7 days)`. Keep the time filter in the join or filter events before aggregating. Applying it in a `WHERE` clause after a left join can drop learners with no eligible events.
+The assignment log defines the population. The SQL matches events to the learner in the interval `[assigned_at, assigned_at + 7 days)`. The time filter belongs in the join. Applying it in a `WHERE` clause after a left join would drop learners with no eligible events.
 
 For completion, match both the course and lesson at assignment. For resource access, match the course. A later lesson on the same course can qualify for resource access but can't count as another completion of the original lesson. The [experiment plan](experiment.md) specifies how to count returning learners.

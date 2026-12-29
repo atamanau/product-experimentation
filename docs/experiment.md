@@ -2,15 +2,15 @@
 
 ## Who enters the test?
 
-A signed-in learner has a lesson in progress and opens the dashboard during enrolment. At the first eligible request, the service records the learner, the course and the unfinished lesson before the card renders. Each learner has an equal chance of receiving A or B. Their assignment stays the same across visits and devices.
+A signed-in learner enters the test the first time they open the dashboard with an unfinished lesson during enrolment. The service records the learner, the course and the lesson before displaying the card. Each learner has an equal chance of receiving A or B. Their assignment stays the same across visits and devices.
 
-The original lesson remains the one we measure, even if the learner starts a different course. A subsequent visit isn't a new experiment participant. The unit for both assignment and analysis is the learner.
+If a learner starts on a phone and finishes on a laptop, that's one learner and one completion. Finishing a different lesson doesn't count towards the main measure.
 
 ## Timing and sensitivity
 
 Enrolment runs for four complete weeks from 3 November 2025 up to, but not including, 1 December. Each learner has seven days from assignment. An event exactly seven days later falls outside the window. The dataset closes at 00:00 UTC on 8 December, after everyone has had the full follow-up. There's one scheduled analysis and no early stop for a promising result.
 
-The planning baseline is 25% completion. A move to 26% is a one percentage point increase, or 4% relative. A two-sided comparison at the 5% level with 80% power needs approximately **29,821 learners per arm** for that difference. At an expected 2,500 eligible learners per day, four weeks gives about 35,000 per arm and covers each weekday equally. Assignment is random, so the actual counts needn't match.
+For planning, I assumed that 25% of learners would finish the lesson. A move to 26% is an increase of one percentage point, or 4% relative. A two-sided comparison at the 5% level with 80% power needs approximately **29,821 learners per version** for that difference. At 2,500 eligible learners per day, three weeks would give about 26,250 per version. Four weeks gives about 35,000 and includes four of each weekday. Random assignment doesn't require the counts to match exactly.
 
 The [calculation](../plan.py) uses the normal approximation for two independent proportions with equal planned allocation. The detectable difference describes sensitivity. It isn't a promise that the experiment will detect smaller changes or meet all rollout criteria.
 
