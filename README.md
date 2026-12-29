@@ -18,9 +18,15 @@ The destinations are identical. The experiment changes how the three actions are
 
 ## How would we decide?
 
-The [experiment plan](docs/experiment.md) defines who enters the test, how long to wait and what would justify a rollout. It includes learners who never saw the card after assignment. Excluding them could hide a rendering problem with one version.
+The [experiment plan](docs/experiment.md) defines who enters the test, how long to wait and what would justify a rollout. It includes learners with no recorded card impression. Excluding them could hide a rendering problem with one version.
 
 The [sample size calculation](plan.py) uses hypothetical planning assumptions, not the experiment results.
+
+## Reproduce the experiment data
+
+The [setup instructions and data dictionary](docs/data.md) cover 69,279 learner assignments and 232,139 events. The assignment log is separate from the activity log. Starting with events alone would leave out 1,784 assigned learners.
+
+The [simulation notes](docs/simulation.md) describe how the fictional journeys were generated. If you're analysing the data independently, leave those until after you've interpreted the results.
 
 ## About this case study
 
