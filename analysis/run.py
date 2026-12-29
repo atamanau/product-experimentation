@@ -29,10 +29,13 @@ def estimate(a, b, metric):
         if min(a[metric], n_a - a[metric], b[metric], n_b - b[metric]) < 10:
             raise ValueError(f"Too few observations for the normal approximation: {metric}")
         se = 100 * sqrt(p_a * (1 - p_a) / n_a + p_b * (1 - p_b) / n_b)
-        z = NormalDist().inv_cdf(.975 if metric == "completed" else .95)
-        result["lower_pp"] = delta - z * se
+        half_width = NormalDist().inv_cdf(.975) * se
         if metric == "completed":
-            result["upper_pp"] = delta + z * se
+            result.update(lower_pp=delta - half_width, upper_pp=delta + half_width)
+        else:
+            result["lower_pp"] = delta - NormalDist().inv_cdf(.95) * se
+            # Separate descriptive interval: failing the safety check alone doesn't establish harm.
+            result.update(descriptive_low_pp=delta - half_width, descriptive_high_pp=delta + half_width)
     return result
 
 
@@ -86,7 +89,9 @@ def analyse(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=HERE.parent / "data" / "experiment")
-    results, effects = analyse(parser.parse_args().data)
+    parser.add_argument("--charts-dir", type=Path, help="Write the two report figures here")
+    args = parser.parse_args()
+    results, effects = analyse(args.data)
     for name, rows in results.items():
         print(f"\n{name}")
         print("\t".join(rows[0]))
@@ -94,10 +99,22 @@ if __name__ == "__main__":
             print("\t".join("all" if x is None else f"{x:.6g}" if isinstance(x, float) else str(x)
                             for x in row.values()))
     print("\nSeven-day rates (%), B minus A (percentage points) and relative change (%)")
-    print("Completion: two-sided 95% interval. Resource access: one-sided 95% lower bound.")
+    print("Completion: two-sided 95% interval. Resource access: one-sided 95% lower bound for the decision,")
+    print("plus a descriptive two-sided 95% interval for the size of the change.")
     for metric, values in effects.items():
         print(metric, " ".join(f"{k}={v:+.3f}" if v is not None else f"{k}=undefined"
                                for k, v in values.items()))
     primary = effects["completed"]
     print("Completion criterion met:", primary["lower_pp"] > 0 and primary["difference_pp"] >= .75)
     print("Resource access criterion met:", effects["opened_resource"]["lower_pp"] > -1)
+    devices = {}
+    for device in ("desktop", "mobile"):
+        arms = {r["variant"]: r for r in results["outcomes"] if r["initial_device"] == device}
+        devices[device] = {key: estimate(arms["A"], arms["B"], key) for key in ("completed", "opened_resource")}
+        print(f"\nExploratory comparison: assigned on {device}")
+        for key, values in devices[device].items():
+            print(f"{key}: A {values['A']:.2f}%, B {values['B']:.2f}%, B minus A {values['difference_pp']:+.2f} pp")
+    if args.charts_dir:
+        from charts import render
+
+        render(effects, devices, args.charts_dir)
