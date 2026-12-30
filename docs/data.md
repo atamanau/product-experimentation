@@ -1,6 +1,6 @@
 # Reproduce the assignment and event logs
 
-Run the following commands in PowerShell from the repository root with Python 3.12. The sample size calculation uses the Python standard library. The [generator](../generate.py) writes Parquet files with PyArrow. DuckDB runs the SQL locally. The [dependencies](../requirements.txt) are pinned. No cloud account or external data is required.
+Run the following commands from the repository root with Python 3.12. The sample size calculation uses the Python standard library. The [generator](../generate.py) writes Parquet files with PyArrow. DuckDB runs the SQL locally. The [dependencies](../requirements.txt) are pinned. No cloud account or external data is required.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -8,6 +8,8 @@ py -3.12 -m venv .venv
 & '.\.venv\Scripts\python.exe' .\plan.py
 & '.\.venv\Scripts\python.exe' .\generate.py
 ```
+
+The commands on this page are written for PowerShell on Windows, which is where I ran them. On macOS or Linux, create the environment with `python3.12 -m venv .venv` and use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
 
 With Python 3.12, the pinned package and the default seed `64203`, the output in `data/experiment` is:
 
@@ -28,6 +30,13 @@ The generator doesn't replace existing files. If the files already exist, skip g
 The [runner](../analysis/run.py) reads `data/experiment` by default. For another sample, pass `--data .\data\repeat`. It prints assignment and tracking checks, learner counts, percentage point differences and confidence bounds. The two decision checks apply to all learners. The device breakdown that follows is exploratory.
 
 The resource access check uses `lower_pp`, the one-sided 95% lower bound. The separate `descriptive_low_pp` and `descriptive_high_pp` values give a two-sided 95% interval for interpreting the size of the difference.
+
+```powershell
+& '.\.venv\Scripts\python.exe' .\analysis\run.py --results .\data\results.md
+& '.\.venv\Scripts\python.exe' .\analysis\plan_review.py
+```
+
+The first command writes each query, the rows it returned and the estimates to a Markdown file. With the default dataset, the output is identical to the [published results](../analysis/results.md). The second prints the [plan review](../analysis/plan_review.py): how often the decision rule would be met for a range of true effects, and what a desktop-only test would need. It was written after the results and leaves the [plan](experiment.md) unchanged.
 
 To run the [SQL notebook](../analysis/experiment.sql) in Databricks, load the two Parquet files into a dedicated schema as `assignments` and `events`. Select that schema, set the session time zone to UTC and run the cells in order in one session. The notebook creates a temporary view, `learner_outcomes`. The confidence bounds and allocation p-values are calculated in Python, not in the SQL output.
 
