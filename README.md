@@ -1,14 +1,17 @@
-# Does a more prominent resume button help learners finish a lesson?
+# A/B test: making Resume lesson the primary action
 
-**Yes, but I wouldn't roll out the new card.** In this synthetic A/B test, 22.94% of learners assigned to the new layout finished their lesson within seven days, compared with 20.05% on the original layout. The share who opened a course resource fell from 15.68% to 12.99%.
+**Decision: retain A.** More learners finished the lesson with B, but fewer opened a course file. The [experiment plan](docs/experiment.md) required both conditions below to pass.
 
-For every 1,000 learners assigned to the new layout, that's about **29 more who finished their lesson and 27 fewer who opened a file**. Those figures don't cancel each other out. A learner can do both, and finishing a lesson doesn't tell us whether they had the materials they needed for the exercise.
+| Seven-day outcome | Rule agreed before the comparison | B minus A | Result |
+| --- | --- | ---: | --- |
+| Finished the original lesson | Gain of at least 0.75 percentage points and a two-sided 95% interval above zero | +2.89 pp (interval: +2.28 to +3.50) | Pass |
+| Opened a course resource | One-sided 95% lower bound above -1 percentage point | -2.69 pp (lower bound: -3.13) | Fail |
 
-![Resume clicks rose by 8.22 percentage points and lesson completion rose by 2.89 points. Resource access fell by 2.69 points.](figures/outcomes.png)
+This simulated test ran on a fictional learning platform. Over four weeks, 69,279 learners were randomly assigned to one of two course cards. Each learner had seven days of follow-up, so the last results became available a week after enrolment closed.
 
-## What did the team change?
+## Hypothesis and variants
 
-The dashboard on this fictional learning platform shows the most recent course, the current lesson and the learner's progress. The team wanted to make it easier to pick up an unfinished lesson. The proposed layout gave **Resume lesson** more space, but moved **Resources** and **Course outline** below it.
+Making **Resume lesson** more prominent might help learners finish the lesson they had in progress. The risk was that the same change would make it harder to find exercise files.
 
 | | A: current card | B: proposed card |
 | --- | --- | --- |
@@ -18,11 +21,13 @@ The dashboard on this fictional learning platform shows the most recent course, 
 
 Both cards lead to the same places. The test compares the two layouts as a whole. It can't tell us how much of any difference is down to the size of the button rather than the position of the other links.
 
-## Why keep the original card?
+## Why the extra clicks didn't settle the decision
 
-The [experiment plan](docs/experiment.md) set two conditions. Completion had to improve by at least 0.75 percentage points, with a confidence interval above zero. We also needed to rule out a drop of one percentage point or more in resource access. B met the first condition and missed the second.
+![Resume clicks rose by 8.22 percentage points and lesson completion rose by 2.89 points. Resource access fell by 2.69 points.](figures/outcomes.png)
 
-I'd test a version that keeps Resume prominent without putting Resources underneath it. The [findings](docs/findings.md) explain why I'd also keep A on desktop, where the observed drop was smaller.
+For every 1,000 learners assigned to B, about **29 more finished their lesson and 27 fewer opened a file**. Those figures don't cancel each other out. A learner can do both, and finishing a lesson doesn't tell us whether they had the materials they needed for the exercise.
+
+The [decision record](docs/findings.md) explains why the smaller decline on desktop doesn't justify a separate launch, and why [a longer desktop test wouldn't settle it](docs/findings.md#would-a-longer-desktop-test-settle-it). It also covers [what I'd change in the plan](docs/findings.md#what-id-change-in-the-plan): the completion rule was stricter than the sample size calculation implied. The [experiment brief template](docs/experiment-brief.md) shows how I'd agree the rules with a product team before the next test.
 
 ## Who counts in the comparison?
 
@@ -35,7 +40,10 @@ The [analysis walkthrough](docs/analysis.md) follows one learner across two visi
 - [Setup and data dictionary](docs/data.md): generate the two logs and run the analysis locally.
 - [Sample size calculation](plan.py): check why the experiment needed four weeks of enrolment.
 - [SQL notebook](analysis/experiment.sql): check the tracking and reduce 232,139 events to one row per assigned learner.
+- [Query results](analysis/results.md): each query with the rows it returned and the estimates calculated from them, so you can check the figures without running anything.
 - [Statistical calculations](analysis/run.py): compare rates, calculate confidence bounds and check both rollout criteria.
+- [Plan review](analysis/plan_review.py): how often the decision rule would be met for a range of true effects.
+- [Tests](analysis/test_experiment.py): six checks on attribution windows, the assignment split and the decision bounds.
 
 All 41 rows across the five SQL result sets matched between Databricks SQL and DuckDB.
 
@@ -43,4 +51,6 @@ The [simulation notes](docs/simulation.md) describe how the fictional journeys w
 
 ## About this case study
 
-This case study draws on my experience setting up and analysing an A/B test of several actions on a dashboard. The learning platform and its data are fictional. The learner-level design, statistical checks and rollout criteria are specific to this reconstruction. I used AI assistance to develop the simulation, run the analysis and draft the documentation. No employer code or customer data is included.
+At work I planned the duration of an A/B test of several actions on a dashboard, checked that it had been implemented correctly and analysed the result. That test is the starting point for this case study.
+
+The learning platform, its data and every figure here are fictional. The learner-level design, the statistical checks, the rollout criteria and the plan review are specific to this reconstruction. I used AI assistance to develop the simulation and the Python around the SQL, run the analysis and draft the documentation. No employer code or customer data is included.

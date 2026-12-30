@@ -4,6 +4,7 @@ import unittest
 
 import duckdb
 
+from plan_review import learners_needed, pass_probability
 from run import HERE, check, estimate
 
 
@@ -55,3 +56,12 @@ class ExperimentChecks(unittest.TestCase):
         self.assertLess(change["descriptive_low_pp"], -1)
         self.assertGreater(change["lower_pp"], -1)
         self.assertGreater(change["descriptive_high_pp"], 0)
+
+    def test_a_true_gain_at_the_threshold_meets_the_completion_rule_half_the_time(self):
+        chance = pass_probability(.25, .0075, 35000, 35000, bound=0, tail=.025, minimum=.0075)
+        self.assertAlmostEqual(chance, .5)
+
+    def test_a_true_loss_at_the_margin_passes_at_the_error_rate(self):
+        chance = pass_probability(.16, -.01, 20000, 20000, bound=-.01, tail=.05)
+        self.assertAlmostEqual(chance, .05)
+        self.assertEqual(learners_needed(.12, 0, bound=-.01, tail=.05), 13058)

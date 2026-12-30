@@ -86,10 +86,53 @@ def analyse(folder):
     return results, effects
 
 
+def markdown(rows):
+    def text(value):
+        if value is None:
+            return ""
+        return f"{value:.3f}" if isinstance(value, float) else str(value)
+
+    fields = list(dict.fromkeys(key for row in rows for key in row))
+    right = [all(isinstance(row.get(key), (int, float)) or row.get(key) is None for row in rows) for key in fields]
+    lines = ["| " + " | ".join(fields) + " |", "| " + " | ".join("---:" if r else "---" for r in right) + " |"]
+    lines += ["| " + " | ".join(text(row.get(key)) for key in fields) + " |" for row in rows]
+    return "\n".join(lines)
+
+
+def write_results(results, effects, devices, path):
+    """Pair each query with the rows it returned, like an exported notebook."""
+    parts = [
+        "# Query results",
+        "Each query from the [SQL notebook](experiment.sql) with the rows it returned for the default dataset "
+        "(seed 64203), followed by the estimates the [local runner](run.py) calculates from them. The runner "
+        "writes this file with `--results`, so it can be regenerated and compared. The SQL returned the same "
+        "rows in Databricks SQL. An empty device or day means the total.",
+    ]
+    for cell in (HERE / "experiment.sql").read_text(encoding="utf-8").split("-- COMMAND ----------"):
+        lines = [line for line in cell.strip().splitlines() if line != "-- Databricks notebook source"]
+        label = next((line for line in lines if line.startswith("-- result: ")), None)
+        name = label.removeprefix("-- result: ") if label else "Setup: one row per assigned learner"
+        parts += [f"## {name}", "```sql\n" + "\n".join(line for line in lines if line != label) + "\n```"]
+        if label:
+            parts.append(markdown(results[name]))
+    parts += [
+        "## Estimates for all learners",
+        "Seven-day rates in percent, B minus A in percentage points and the relative change in percent. "
+        "Completion has a two-sided 95% interval. Resource access has the one-sided 95% lower bound used for "
+        "the decision (`lower_pp`) and a descriptive two-sided 95% interval.",
+        markdown([{"measure": metric, **values} for metric, values in effects.items()]),
+        "## Exploratory estimates by device at assignment",
+        markdown([{"device": device, "measure": metric, **values}
+                  for device, metrics in devices.items() for metric, values in metrics.items()]),
+    ]
+    path.write_text("\n\n".join(parts) + "\n", encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=HERE.parent / "data" / "experiment")
     parser.add_argument("--charts-dir", type=Path, help="Write the two report figures here")
+    parser.add_argument("--results", type=Path, help="Write each query and its rows to a Markdown file")
     args = parser.parse_args()
     results, effects = analyse(args.data)
     for name, rows in results.items():
@@ -114,6 +157,8 @@ if __name__ == "__main__":
         print(f"\nExploratory comparison: assigned on {device}")
         for key, values in devices[device].items():
             print(f"{key}: A {values['A']:.2f}%, B {values['B']:.2f}%, B minus A {values['difference_pp']:+.2f} pp")
+    if args.results:
+        write_results(results, effects, devices, args.results)
     if args.charts_dir:
         from charts import render
 
