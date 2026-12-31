@@ -49,6 +49,8 @@ All 41 rows across the five SQL result sets matched between Databricks SQL and D
 
 The [simulation notes](docs/simulation.md) describe how the fictional journeys were generated. If you're analysing the data independently, leave those until after you've interpreted the results.
 
+The [SQL notebook](analysis/experiment.sql) checks the logs and counts each learner's outcomes. The Python generates the fictional logs, runs the notebook locally in DuckDB instead of Databricks and draws the charts. It also does the statistics: the sample size calculation, the confidence intervals and the plan review.
+
 ## About this case study
 
 At work I planned the duration of an A/B test of several actions on a dashboard, checked that it had been implemented correctly and analysed the result. That test is the starting point for this case study.
